@@ -41,8 +41,12 @@ function showDataPreview() {
     return;
   }
   document.querySelector('#data-preview-title').textContent = `${allPokemons.length} Pokémon chargés`;
-  const squirtle = allPokemons.find((pokemon) => pokemon.id === 7) ?? allPokemons[0];
-  document.querySelector('#data-preview-json').textContent = JSON.stringify(squirtle, null, 2);
+  // const squirtle = allPokemons.find((pokemon) => pokemon.id === 7) ?? allPokemons[0];
+  document.querySelector('#data-preview-json').textContent = JSON.stringify(allPokemons, null, 2);
+
+
+
+
 }
 
 async function start() {
@@ -60,6 +64,7 @@ async function start() {
     status.classList.add('status-error');
     return;
   }
+
   setupList();
   setupTeam();
   // Au premier affichage seulement : les cartes arrivent l'une après l'autre (css/style.css).

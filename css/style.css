@@ -256,7 +256,7 @@ svg {
 
 .card {
   position: relative;
-  width: 100%;
+  width: 113px;
   height: 108px;
   display: flex;
   flex-direction: column;
@@ -561,4 +561,24 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
+}
+
+.buttons-modes{
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+#data-preview-html{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+}
+
+#data-preview-json{
+  display: none;
+}
+
+.card-container{
+  width: 100%;
 }

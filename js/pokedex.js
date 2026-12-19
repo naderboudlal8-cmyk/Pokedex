@@ -57,6 +57,34 @@ const sortButton = document.querySelector('#sort'); // le bouton de tri (# ou A)
  */
 function createCard(pokemon) {
   // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « createCard ».
+  const card = document.createElement('div');
+  card.classList.add('card');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.classList.add('card');
+  button.setAttribute('data-id', pokemon.id);
+
+  const numberSpan = document.createElement('span');
+  numberSpan.classList.add('card-number');
+  numberSpan.textContent = `#${pokemon.number}`;
+
+  const image = document.createElement('img');
+  image.classList.add('card-image');
+  image.src = pokemon.image;
+  image.alt = '';
+  image.width = 72;
+  image.height = 72;
+
+  const nameSpan = document.createElement('span');
+  nameSpan.classList.add('card-name');
+  nameSpan.textContent = pokemon.name;
+
+  button.appendChild(numberSpan);
+  button.appendChild(image);
+  button.appendChild(nameSpan);
+  card.appendChild(button);
+
+  return card;
 }
 
 /**
@@ -76,6 +104,8 @@ function createCard(pokemon) {
  */
 function renderList(pokemons) {
   // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « renderList ».
+  document.querySelector('#data-preview-json').textContent = JSON.stringify(pokemons, null, 2);
+  htmlModeFunction(pokemons);
 }
 
 /**
@@ -106,12 +136,45 @@ function normalize(text) {
  */
 function getVisiblePokemons() {
   // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « getVisiblePokemons ».
-  return allPokemons;
+  const query = criteria.query;
+  const sort = criteria.sort;
+
+  const normalizedQuery = normalize(query);
+
+  const filteredPokemons = [];
+
+  if (normalizedQuery === '') {
+    filteredPokemons.push(...allPokemons);
+  } else {
+
+    if (query.startsWith('#')) {
+      const numberQuery = query.slice(1);
+      const pokemonByNumber = allPokemons.find((pokemon) => pokemon.number === numberQuery);
+      filteredPokemons.push(pokemonByNumber);
+    } else {
+      filteredPokemons.push(...allPokemons.filter((pokemon) =>
+        normalize(pokemon.name).includes(normalizedQuery)
+      ));
+    }
+  }
+
+  console.log('filteredPokemons', filteredPokemons);
+  filteredPokemons.sort((a, b) => {
+    if (query === '' || sort === 'number') {
+      return a.id - b.id; // Tri par numéro (id) 
+    } else if (sort === 'name') {
+      return a.name.localeCompare(b.name); // Tri par nom
+    }
+  });
+  console.log('sortedPokemons', filteredPokemons);
+
+  return filteredPokemons;
 }
 
 /** Fourni : affiche la liste selon les critères actuels. */
 function refreshList() {
   renderList(getVisiblePokemons());
+
 }
 
 /**
@@ -136,6 +199,52 @@ function refreshList() {
 function setupList() {
   // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « setupList ».
   // TODO ★★★ Les flèches de la fiche : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 2, section « Les flèches ».
+  searchInput.addEventListener('keyup', (event) => {
+    console.log('search keyup', event.target.value);
+    criteria.query = event.target.value;
+    refreshList();
+  });
+
+  sortButton.addEventListener('click', () => {
+    console.log('onSortClick sort', criteria.sort);
+    if (criteria.sort === 'number') {
+      criteria.sort = 'name';
+      sortButton.textContent = 'A';
+      sortButton.setAttribute('aria-label', 'Trier par nom');
+    } else {
+      criteria.sort = 'number';
+      sortButton.textContent = '#';
+      sortButton.setAttribute('aria-label', 'Trier par numéro');
+    }
+
+    renderList(getVisiblePokemons());
+  });
+
+
+  const htmlModeButton = document.querySelector('#html-mode');
+  const jsonModeButton = document.querySelector('#json-mode');
+
+  
+  htmlModeButton.addEventListener('click', () => {
+  document.querySelector('#data-preview-html').style.display = 'flex';
+  document.querySelector('#data-preview-json').style.display = 'none';
+  });
+
+  jsonModeButton.addEventListener('click', () => {
+    document.querySelector('#data-preview-html').style.display = 'none';
+    document.querySelector('#data-preview-json').style.display = 'block';
+  });
+
+
+}
+
+function htmlModeFunction(pokemons) {
+  console.log('htmlModeFunction', pokemons);
+    document.querySelector('#data-preview-html').innerHTML = '';
+  pokemons.forEach((pokemon) => {
+    const card = createCard(pokemon);
+    document.querySelector('#data-preview-html').appendChild(card);
+  });
 }
 
 /**
